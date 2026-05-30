@@ -14,6 +14,9 @@ var _pitch: float = 0.0
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Snap to ground within this distance each frame so the walker keeps floor
+	# contact on slopes and downhill, instead of hovering / bouncing.
+	floor_snap_length = 0.5
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:

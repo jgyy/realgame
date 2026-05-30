@@ -63,9 +63,14 @@ Noise character (octaves, frequency, lacunarity, gain) lives in
 ## Status
 
 Working: loads with zero errors on Forward+, generates varied mountain terrain
-(height range ~13–97 m), explorable on foot. The player settles on the ground
-(`is_on_floor()` true) and the terrain renders solid from all angles.
+(height range ~13–97 m), explorable on foot. The player spawns and stands stably
+on the surface (verified: settles at ~46.7 m at origin, where terrain ≈46 m) and
+the terrain renders solid from all angles.
 
-Known limitation: terrain coloring is currently muted by the blue ambient sky
-light — the green/rock/snow bands read greyer than intended. Brightening the
-palette is a planned follow-up.
+Known limitations:
+- `is_on_floor()` does not latch on the concave terrain collider even though the
+  capsule rests on it (a known capsule-on-trimesh quirk). Walking, looking, and
+  standing work; **jump currently won't fire** until this is resolved.
+- Terrain coloring is muted by the blue ambient sky light — green/rock/snow bands
+  read greyer than intended.
+

@@ -98,6 +98,9 @@ func _build_mesh() -> ArrayMesh:
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 0.95
 	mat.metallic = 0.0
+	# Render both faces: an open terrain strip exposes back faces at grazing
+	# angles, which would otherwise be culled and appear see-through.
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	st.set_material(mat)
 
 	return st.commit()

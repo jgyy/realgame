@@ -4,7 +4,8 @@ A procedural 3D terrain demo built with **Godot 4.6** (Forward+ renderer).
 
 Generates a realistic mountain landscape at runtime from layered noise — peaks,
 ridgelines, and valleys — with altitude/slope-based vertex coloring, a procedural
-sky, sun, fog, and a free-fly camera to explore it. No external assets required.
+sky, sun, and fog. You explore it on foot as a first-person walker that stands on
+the terrain under gravity. No external assets required.
 
 ## Run
 
@@ -18,25 +19,32 @@ godot --path .
 
 | Input            | Action          |
 |------------------|-----------------|
-| `W` `A` `S` `D`  | Move            |
-| `E` / `Q`        | Up / Down       |
+| `W` `A` `S` `D`  | Walk            |
+| `E` (Space)      | Jump            |
 | Mouse            | Look            |
-| `Shift`          | Sprint (4×)     |
+| `Shift`          | Run (2.2×)      |
 | `Esc`            | Release mouse   |
 
 ## How it works
 
 | File                   | Role                                                          |
 |------------------------|--------------------------------------------------------------|
-| `scenes/Main.tscn`     | Wires terrain + sun + camera + environment                   |
+| `scenes/Main.tscn`     | Wires terrain + sun + player + environment                   |
 | `scripts/Terrain.gd`   | Heightmap mesh from `FastNoiseLite` (FBM), vertex coloring   |
-| `scripts/FlyCamera.gd` | WASD/mouse free-fly camera                                    |
+| `scripts/Player.gd`    | First-person `CharacterBody3D` walker (gravity + collision)  |
 | `default_env.tres`     | Procedural sky, fog, ambient, tonemap, SSAO                   |
 
 The terrain mesh is built in `Terrain.gd` by sampling fractal Brownian-motion
 noise on a grid, then emitting two triangles per cell with per-vertex color and
-planar UVs (so PBR textures can be added later). A `ConcavePolygonShape3D`
-collider is generated so the surface is solid.
+planar UVs (so PBR textures can be added later). The material is **double-sided**
+(`cull_mode = CULL_DISABLED`) — an open terrain strip exposes back faces at
+grazing angles, which would otherwise be culled and appear see-through. A
+`ConcavePolygonShape3D` collider is generated so the player can stand on it.
+
+The player spawns just above the surface (y≈48, terrain peak at origin ≈46 m).
+Spawning far above would let the capsule build up speed and **tunnel** through
+the thin concave collider in a single physics step — Godot does not do
+continuous collision detection by default.
 
 ## Tuning
 
@@ -55,7 +63,8 @@ Noise character (octaves, frequency, lacunarity, gain) lives in
 ## Status
 
 Working: loads with zero errors on Forward+, generates varied mountain terrain
-(height range ~13–97 m), explorable with the fly camera.
+(height range ~13–97 m), explorable on foot. The player settles on the ground
+(`is_on_floor()` true) and the terrain renders solid from all angles.
 
 Known limitation: terrain coloring is currently muted by the blue ambient sky
 light — the green/rock/snow bands read greyer than intended. Brightening the

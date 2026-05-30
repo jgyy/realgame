@@ -106,9 +106,13 @@ func _emit_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 	# Approximate slope from the triangle's geometric normal.
 	var normal := (b - a).cross(c - a).normalized()
 	var slope := 1.0 - absf(normal.y)
+	var half := size * 0.5
 	for p in [a, b, c]:
 		var hn := clampf(p.y / height_scale, 0.0, 1.0)
 		st.set_color(_color_for(hn, slope))
+		# Planar UVs (world XZ mapped to 0..1) so tangents can be generated
+		# and PBR textures can be dropped in later without changing geometry.
+		st.set_uv(Vector2((p.x + half) / size, (p.z + half) / size))
 		st.add_vertex(p)
 
 func _add_collision() -> void:

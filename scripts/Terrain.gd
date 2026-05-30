@@ -8,7 +8,7 @@ extends MeshInstance3D
 
 @export var size: float = 400.0          # world size of the terrain (meters) per side
 @export var resolution: int = 256        # grid subdivisions; vertices = (res+1)^2
-@export var height_scale: float = 70.0   # max peak height
+@export var height_scale: float = 140.0  # max peak height
 @export var noise_seed: int = 1337
 @export var add_collision: bool = true
 
@@ -31,17 +31,17 @@ func _configure_noise() -> void:
 	# This is what gives terrain detail at multiple scales (big hills + small bumps).
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_noise.seed = noise_seed
-	_noise.frequency = 0.0035
+	_noise.frequency = 0.0022
 	_noise.fractal_type = FastNoiseLite.FRACTAL_FBM
 	_noise.fractal_octaves = 6
-	_noise.fractal_lacunarity = 2.0
-	_noise.fractal_gain = 0.5
+	_noise.fractal_lacunarity = 2.1
+	_noise.fractal_gain = 0.55
 
 func _height_at(x: float, z: float) -> float:
 	# Sample noise in [-1,1], remap to [0,1].
 	var n := (_noise.get_noise_2d(x, z) + 1.0) * 0.5
-	# Raise to a power > 1 to flatten valleys and sharpen peaks (more dramatic relief).
-	n = pow(n, 2.2)
+	# Mild power curve: carves valleys without crushing the whole map flat.
+	n = pow(n, 1.6)
 	return n * height_scale
 
 func _color_for(height_norm: float, slope: float) -> Color:
